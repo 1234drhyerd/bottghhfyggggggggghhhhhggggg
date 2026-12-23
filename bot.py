@@ -19,6 +19,7 @@ import signal
 import time
 import zipfile
 import zlib
+from aiogram.client.default import DefaultBotProperties
 
 from aiohttp import web, ClientSession, ClientTimeout, ClientError, FormData
 from aiogram import Bot, Dispatcher, Router, F
@@ -656,7 +657,7 @@ async def main():
     await store.load()
     spawn(store.autoflush())
 
-    bot = Bot(token=BOT_TOKEN, parse_mode="HTML")
+        bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
     bots[0] = bot
     MAIN_ID = 0
     me = await bot.get_me()
