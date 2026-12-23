@@ -19,6 +19,7 @@ import signal
 import time
 import zipfile
 import zlib
+import ssl
 from aiogram.client.default import DefaultBotProperties
 
 from aiohttp import web, ClientSession, ClientTimeout, ClientError, FormData
@@ -202,10 +203,13 @@ async def gigachat_token():
                "RqUID": str(random.randint(10**9, 10**10 - 1)),
                "Content-Type": "application/x-www-form-urlencoded"}
     data = {"scope": GIGACHAT_SCOPE}
-    try:
+        try:
+        ssl_context = ssl.create_default_context()
+        ssl_context.check_hostname = False
+        ssl_context.verify_mode = ssl.CERT_NONE
         async with http.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
                              headers=headers, data=data,
-                             timeout=ClientTimeout(total=30)) as r:
+                             timeout=ClientTimeout(total=30), ssl=ssl_context) as r:
             if r.status != 200:
                 raise ApiError(f"GigaChat auth HTTP {r.status}: {(await r.text())[:200]}")
             result = await r.json()
