@@ -202,8 +202,8 @@ async def gigachat_token():
     headers = {"Authorization": f"Basic {GIGACHAT_CREDENTIALS}",
                "RqUID": str(random.randint(10**9, 10**10 - 1)),
                "Content-Type": "application/x-www-form-urlencoded"}
-    data = {"scope": GIGACHAT_SCOPE}
-        try:
+    data = {"scope": GIGACHAT_SCOPE} 
+    try:
         ssl_context = ssl.create_default_context()
         ssl_context.check_hostname = False
         ssl_context.verify_mode = ssl.CERT_NONE
