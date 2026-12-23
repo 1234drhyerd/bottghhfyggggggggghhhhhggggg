@@ -657,7 +657,7 @@ async def main():
     await store.load()
     spawn(store.autoflush())
 
-        bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
+    bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
     bots[0] = bot
     MAIN_ID = 0
     me = await bot.get_me()
