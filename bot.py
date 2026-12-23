@@ -207,7 +207,8 @@ async def gigachat_token():
         ssl_context = ssl.create_default_context()
         ssl_context.check_hostname = False
         ssl_context.verify_mode = ssl.CERT_NONE
-        async with http.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
+        try:
+            async with http.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
                              headers=headers, data=data,
                              timeout=ClientTimeout(total=30), ssl=ssl_context) as r:
             if r.status != 200:
