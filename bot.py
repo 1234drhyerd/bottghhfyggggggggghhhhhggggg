@@ -199,16 +199,16 @@ async def gigachat_token():
     """Получить access token GigaChat."""
     if not GIGACHAT_CREDENTIALS:
         raise ApiError("GIGACHAT_CREDENTIALS не задан")
-    headers = {"Authorization": f"Basic {GIGACHAT_CREDENTIALS}",
-               "RqUID": str(random.randint(10**9, 10**10 - 1)),
-                   data = {"scope": GIGACHAT_SCOPE}
-    try:
-        async with http.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
-                             headers=headers, data=data,
-                             timeout=ClientTimeout(total=30), ssl=ssl_context) as r:
-            if r.status != 200:
-                raise ApiError(f"GigaChat auth HTTP {r.status}: {(await r.text())[:200]}")
-            result = await r.json()
+           headers = {"Authorization": f"Basic {GIGACHAT_CREDENTIALS}",      
+                   "RqUID": str(random.randint(10**9, 10**10 - 1)),       
+                   "Content-Type": "application/x-www-form-urlencoded"}  
+        data = {"scope": GIGACHAT_SCOPE}                                  
+        try:                                                              
+            async with http.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",   
+                                 headers=headers, data=data,               
+                                 timeout=ClientTimeout(total=30), ssl=ssl_context) as r:  
+                if r.status != 200:                                        
+                    raise ApiError(f"GigaChat auth HTTP {r.status}: ...")  
             return result["access_token"]
     except asyncio.TimeoutError:
         raise ApiError("GigaChat auth timeout")
