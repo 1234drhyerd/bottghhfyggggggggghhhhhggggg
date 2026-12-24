@@ -198,7 +198,7 @@ class ApiError(Exception):
 async def gigachat_token():
     """Получить access token GigaChat."""
     if not GIGACHAT_CREDENTIALS:
-        raise ApiError("GIGACHAT_CREDENTIALS не заданн)
+        raise ApiError("GIGACHAT_CREDENTIALS не задан")
     headers = {"Authorization": f"Basic {GIGACHAT_CREDENTIALS}",      
                    "RqUID": str(random.randint(10**9, 10**10 - 1)),       
                    "Content-Type": "application/x-www-form-urlencoded"}  
