@@ -4,28 +4,26 @@ Userbot может: менять аватар, менять username, стави
 создавать группы, отправлять сообщения, отвечать от имени пользователя.
 Управление — через промпт, но действия ограничены API Telegram.
 """
-import ssl
 import asyncio
 import base64
 import contextlib
 import datetime as dt
 import html
 import io
-from aiogram.client.default import DefaultBotProperties
 import json
 import logging
 import os
 import random
 import re
 import signal
+import ssl
 import time
 import zipfile
 import zlib
-import ssl
-from aiogram.client.default import DefaultBotProperties
 
 from aiohttp import web, ClientSession, ClientTimeout, ClientError, FormData
 from aiogram import Bot, Dispatcher, Router, F
+from aiogram.client.default import DefaultBotProperties
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError, TelegramRetryAfter
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
@@ -195,6 +193,13 @@ class UserbotStates(StatesGroup):
 # ─── GigaChat API ───
 class ApiError(Exception):
     pass
+
+
+ssl_context = ssl.create_default_context()
+ssl_context.check_hostname = False
+ssl_context.verify_mode = ssl.CERT_NONE
+
+
 async def gigachat_token():
     """Получить access token GigaChat."""
     if not GIGACHAT_CREDENTIALS:
@@ -210,11 +215,6 @@ async def gigachat_token():
             if r.status != 200:
                 raise ApiError(f"GigaChat auth HTTP {r.status}: {(await r.text())[:200]}")
             result = await r.json()
-            return result["access_token"]
-    except asyncio.TimeoutError:
-        raise ApiError("GigaChat auth timeout")
-    except ClientError as e:
-        raise ApiError(f"GigaChat auth network: {e}")
             return result["access_token"]
     except asyncio.TimeoutError:
         raise ApiError("GigaChat auth timeout")
@@ -491,12 +491,12 @@ async def process_code(m: Message, state: FSMContext):
     phone = data.get("phone")
     phone_code_hash = data.get("phone_code_hash")
     session_str = data.get("session")
-  
+
     if not session_str:
         await m.answer("Сессия потерялась, пройди /login заново")
         await state.clear()
         return
-      
+
     client = TelegramClient(StringSession(session_str),
                             TELEGRAM_API_ID, TELEGRAM_API_HASH)
     await client.connect()
@@ -538,6 +538,11 @@ async def process_2fa(m: Message, state: FSMContext):
     phone = data.get("phone")
     phone_code_hash = data.get("phone_code_hash")
     session_str = data.get("session")
+
+    if not session_str:
+        await m.answer("Сессия потерялась, пройди /login заново")
+        await state.clear()
+        return
 
     client = TelegramClient(StringSession(session_str),
                             TELEGRAM_API_ID, TELEGRAM_API_HASH)
@@ -668,7 +673,7 @@ async def main():
     await store.load()
     spawn(store.autoflush())
 
-        bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
+    bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
     bots[0] = bot
     MAIN_ID = 0
     me = await bot.get_me()
