@@ -4,12 +4,14 @@ Userbot может: менять аватар, менять username, стави
 создавать группы, отправлять сообщения, отвечать от имени пользователя.
 Управление — через промпт, но действия ограничены API Telegram.
 """
+import ssl
 import asyncio
 import base64
 import contextlib
 import datetime as dt
 import html
 import io
+from aiogram.client.default import DefaultBotProperties
 import json
 import logging
 import os
@@ -193,28 +195,26 @@ class UserbotStates(StatesGroup):
 # ─── GigaChat API ───
 class ApiError(Exception):
     pass
-
-
 async def gigachat_token():
     """Получить access token GigaChat."""
     if not GIGACHAT_CREDENTIALS:
         raise ApiError("GIGACHAT_CREDENTIALS не задан")
-    headers = {"Authorization": f"Basic {GIGACHAT_CREDENTIALS}",      
-                   "RqUID": str(random.randint(10**9, 10**10 - 1)),       
-                   "Content-Type": "application/x-www-form-urlencoded"}  
-        data = {"scope": GIGACHAT_SCOPE}                                  
-        try:                                                              
-            async with http.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",   
-                                 headers=headers, data=data,               
-                                 timeout=ClientTimeout(total=30), ssl=ssl_context) as r:  
-                if r.status != 200:                                        
-                    raise ApiError(f"GigaChat auth HTTP {r.status}: ...")  
+    headers = {"Authorization": f"Basic {GIGACHAT_CREDENTIALS}",
+               "RqUID": str(random.randint(10**9, 10**10 - 1)),
+               "Content-Type": "application/x-www-form-urlencoded"}
+    data = {"scope": GIGACHAT_SCOPE}
+    try:
+        async with http.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
+                             headers=headers, data=data,
+                             timeout=ClientTimeout(total=30), ssl=ssl_context) as r:
+            if r.status != 200:
+                raise ApiError(f"GigaChat auth HTTP {r.status}: {(await r.text())[:200]}")
+            result = await r.json()
             return result["access_token"]
     except asyncio.TimeoutError:
         raise ApiError("GigaChat auth timeout")
     except ClientError as e:
         raise ApiError(f"GigaChat auth network: {e}")
-            result = await r.json()
             return result["access_token"]
     except asyncio.TimeoutError:
         raise ApiError("GigaChat auth timeout")
@@ -491,7 +491,12 @@ async def process_code(m: Message, state: FSMContext):
     phone = data.get("phone")
     phone_code_hash = data.get("phone_code_hash")
     session_str = data.get("session")
-
+  
+    if not session_str:
+        await m.answer("Сессия потерялась, пройди /login заново")
+        await state.clear()
+        return
+      
     client = TelegramClient(StringSession(session_str),
                             TELEGRAM_API_ID, TELEGRAM_API_HASH)
     await client.connect()
@@ -663,7 +668,7 @@ async def main():
     await store.load()
     spawn(store.autoflush())
 
-    bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
+        bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
     bots[0] = bot
     MAIN_ID = 0
     me = await bot.get_me()
